@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Europe 夏遊記">
+<meta name="theme-color" content="#2a2118">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232a2118'/><text y='.9em' font-size='72' x='50%' text-anchor='middle'>✈️</text></svg>">
+<title>Europe 夏遊記</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Noto+Serif+TC:wght@300;400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #ece6dc;        /* 背景稍深，讓卡片更突出 */
+    --card: #ffffff;      /* 純白卡片，對比清晰 */
+    --dark: #1a1108;      /* 標題更深黑 */
+    --brown: #6b4f35;     /* 加深，對比度從3:1→5:1 */
+    --brown-light: #a07c58;
+    --border: #d4c8b8;    /* 邊框更明顯 */
+    --text: #2a1f14;      /* 主文字更深 */
+    --muted: #5a4535;     /* 灰字加深，確保可讀 */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Serif TC', serif;
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+    /* 防止 iOS 橡皮筋效果影響體驗 */
+    overscroll-behavior: none;
+  }
+
+  /* 防止 iOS 輸入框自動放大 */
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    padding: calc(52px + var(--safe-top)) 24px 20px;
+    position: relative;
+  }
+  .header-sub {
+    font-size: 14px;
+    color: var(--brown);
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+  .header-title {
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .header-title .en {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--dark);
+  }
+  .header-title .zh {
+    font-size: 24px;
+    color: var(--brown);
+    font-weight: 500;
+  }
+  .settings-btn {
+    position: absolute; top: 48px; right: 24px;
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--card); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 18px; color: var(--brown);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  /* ── DATE STRIP ── */
+  .date-strip-wrap {
+    padding: 8px 0 4px;
+    overflow: hidden;
+  }
+  .date-strip {
+    display: flex; gap: 10px;
+    padding: 4px 24px 8px;
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .date-strip::-webkit-scrollbar { display: none; }
+  .date-card {
+    flex-shrink: 0; width: 78px; height: 100px;
+    border-radius: 18px; background: var(--card);
+    border: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding-top: 22px;
+    cursor: pointer; scroll-snap-align: start;
+    transition: all 0.2s; position: relative;
+  }
+  .date-card.active {
+    background: var(--dark); border-color: var(--dark);
+  }
+  .date-card .day-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    color: var(--muted); margin-bottom: 2px;
+  }
+  .date-card.active .day-label { color: rgba(255,255,255,0.7); }
+  .date-card .day-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 34px; font-weight: 600;
+    color: var(--dark); line-height: 1;
+  }
+  .date-card.active .day-num { color: white; }
+  .date-card .month {
+    font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 500;
+  }
+  .date-card.active .month { color: rgba(255,255,255,0.7); }
+  .date-card .d-badge {
+    position: absolute; top: 8px; right: 10px;
+    font-size: 10px; color: var(--brown-light);
+    font-weight: 600; letter-spacing: 0.03em;
+  }
+  .date-card.active .d-badge { color: rgba(255,255,255,0.55); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap {
+    padding: 10px 24px 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .prog-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--card); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 14px; color: var(--brown);
+    flex-shrink: 0;
+  }
+  .prog-track {
+    flex: 1; height: 4px; background: var(--border);
+    border-radius: 2px; position: relative; cursor: pointer;
+  }
+  .prog-fill {
+    height: 100%; background: var(--dark); border-radius: 2px;
+    transition: width 0.3s;
+  }
+  .prog-dot {
+    position: absolute; right: -8px; top: 50%;
+    transform: translateY(-50%);
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--dark); border: 3px solid var(--bg);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    transition: right 0.3s;
+  }
+  .prog-label {
+    font-size: 14px; color: var(--muted); text-align: center;
+    margin-top: 6px; padding-left: 24px; padding-right: 24px;
+    letter-spacing: 0.05em; font-weight: 500;
+  }
+
+  /* ── CONTENT AREA ── */
+  .content { padding: 4px 16px 100px; }
+
+  /* ── INFO BANNER ── */
+  .info-banner {
+    border: 1.5px dashed var(--brown-light);
+    border-radius: 14px; padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; cursor: pointer;
+    background: rgba(247,244,239,0.6);
+  }
+  .info-banner span { font-size: 15px; color: var(--brown); font-weight: 500; }
+  .info-banner .arrow { font-size: 18px; color: var(--brown); }
+
+  /* ── TODAY CARD ── */
+  .today-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px; padding: 20px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 16px; font-weight: 600; color: var(--dark);
+  }
+  .card-title .icon { font-size: 18px; }
+  .card-more {
+    font-size: 14px; color: var(--brown); cursor: pointer; font-weight: 500;
+    display: flex; align-items: center; gap: 3px;
+  }
+
+  /* ── TIMELINE ITEM ── */
+  .timeline-item {
+    display: flex; gap: 14px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+    align-items: flex-start;
+  }
+  .timeline-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .timeline-item:active { background: rgba(0,0,0,0.03); border-radius: 10px; }
+  .tl-time {
+    font-size: 13px; color: var(--brown); width: 44px;
+    flex-shrink: 0; padding-top: 3px; font-weight: 600;
+    letter-spacing: 0.02em; line-height: 1.3;
+  }
+  .tl-body { flex: 1; min-width: 0; }
+  .tl-title {
+    font-size: 16px; color: var(--dark); margin-bottom: 4px;
+    font-weight: 500; line-height: 1.4;
+  }
+  .tl-sub {
+    font-size: 13px; color: var(--muted); line-height: 1.5;
+  }
+  .tl-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--brown-light); flex-shrink: 0; margin-top: 7px;
+  }
+
+  .more-label {
+    text-align: center; font-size: 14px; color: var(--brown);
+    padding: 12px 0 4px; cursor: pointer; font-weight: 500;
+  }
+
+  /* ── OVERVIEW GRID ── */
+  .overview-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 4px 12px;
+  }
+  .overview-header .title { font-size: 16px; color: var(--dark); }
+  .overview-header .menu-link { font-family: 'Playfair Display', serif; font-size: 13px; color: var(--brown); font-style: italic; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px 16px; cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .grid-card:hover { transform: scale(0.98); }
+  .grid-card .gc-icon { font-size: 22px; margin-bottom: 8px; }
+  .grid-card .gc-label { font-size: 15px; color: var(--dark); font-weight: 500; }
+  .grid-card .gc-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: var(--card); border-top: 1px solid var(--border);
+    display: flex; align-items: flex-end; justify-content: space-around;
+    padding: 10px 0 calc(12px + var(--safe-bottom)); z-index: 100;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; flex: 1;
+    font-size: 12px; color: var(--muted); font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-item.active { color: var(--dark); }
+  .nav-item .nav-icon { font-size: 22px; }
+  .nav-center {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    margin-bottom: 4px;
+  }
+  .nav-center-btn {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--dark); display: flex; align-items: center; justify-content: center;
+    font-size: 22px; cursor: pointer; margin-bottom: 4px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    border: 3px solid var(--bg);
+  }
+  .nav-center .nav-label { font-size: 11px; color: var(--dark); font-weight: 500; }
+
+  /* ── MODAL / FULL DAY VIEW ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+    z-index: 200; align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg); border-radius: 24px 24px 0 0;
+    width: 100%; max-width: 430px; padding: 20px 20px 40px;
+    max-height: 80vh; overflow-y: auto;
+  }
+  .modal-handle {
+    width: 36px; height: 4px; background: var(--border);
+    border-radius: 2px; margin: 0 auto 20px;
+  }
+  .modal-title { font-size: 18px; color: var(--dark); margin-bottom: 16px; font-weight: 600; }
+
+  /* ── EDIT OVERLAY ── */
+  .edit-panel {
+    display: none; position: fixed; inset: 0; background: var(--bg);
+    z-index: 300; overflow-y: auto; padding: 52px 20px 40px;
+  }
+  .edit-panel.open { display: block; }
+  .edit-back {
+    position: fixed; top: 16px; left: 16px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 14px;
+    font-size: 13px; color: var(--brown); cursor: pointer;
+    z-index: 301;
+  }
+  .field-group { margin-bottom: 20px; }
+  .field-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.08em; }
+  .field-input {
+    width: 100%; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; font-size: 15px;
+    color: var(--dark); outline: none; font-family: inherit;
+  }
+  .field-input:focus { border-color: var(--brown-light); }
+  textarea.field-input { resize: none; min-height: 80px; }
+  .save-btn {
+    width: 100%; background: var(--dark); color: white;
+    border: none; border-radius: 14px; padding: 16px;
+    font-size: 15px; cursor: pointer; font-family: inherit;
+    margin-top: 8px;
+  }
+
+  /* ── ROUTE MAP CARD ── */
+  .route-card {
+    background: var(--dark); border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 12px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .route-title {
+    font-size: 12px; color: rgba(255,255,255,0.55);
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .route-stops {
+    display: flex; align-items: center; gap: 0;
+    overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+  }
+  .route-stops::-webkit-scrollbar { display: none; }
+  .route-stop {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 4px; flex-shrink: 0; cursor: pointer;
+    text-decoration: none;
+  }
+  .route-stop-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; transition: background 0.2s;
+  }
+  .route-stop:active .route-stop-dot { background: rgba(255,255,255,0.3); }
+  .route-stop-label {
+    font-size: 10px; color: rgba(255,255,255,0.7);
+    text-align: center; max-width: 56px; line-height: 1.3;
+  }
+  .route-line-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 3px; flex-shrink: 0; margin-bottom: 0; padding-bottom: 18px;
+    justify-content: center;
+  }
+  .route-line {
+    width: 14px; height: 2px; background: rgba(255,255,255,0.25);
+    flex-shrink: 0;
+  }
+  .route-time-badge {
+    font-size: 9px; color: rgba(255,255,255,0.6);
+    white-space: nowrap; letter-spacing: 0.02em;
+    background: rgba(255,255,255,0.1); border-radius: 4px;
+    padding: 2px 5px; font-weight: 500;
+  }
+  .route-map-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px; padding: 10px;
+    color: white; font-size: 13px; font-weight: 500;
+    text-decoration: none; font-family: inherit;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .route-map-btn:active { background: rgba(255,255,255,0.22); }
+
+  /* ── LINK BADGE ── */
+  .tl-link-badge {
+    display: inline-block; font-size: 11px; color: var(--brown);
+    margin-left: 5px; opacity: 0.7; vertical-align: middle;
+  }
+  /* ── BLOG LINK ── */
+  .tl-blog-link {
+    display: inline-block; font-size: 11px; color: var(--brown);
+    text-decoration: none; margin-top: 5px;
+    padding: 2px 9px; background: var(--bg);
+    border-radius: 10px; border: 1px solid var(--border);
+    line-height: 1.8;
+  }
+  .tl-blog-link:active { background: var(--border); }
+  .tl-icon-btn {
+    font-size: 20px; cursor: pointer; flex-shrink: 0;
+    text-decoration: none; display: flex; align-items: center;
+    transition: transform 0.15s;
+  }
+  .tl-icon-btn:hover { transform: scale(1.2); }
+  .tl-edit-btn {
+    font-size: 13px; color: var(--muted); cursor: pointer;
+    opacity: 0; transition: opacity 0.15s; padding: 0 4px; flex-shrink: 0;
+  }
+  .timeline-item:hover .tl-edit-btn { opacity: 1; }
+  .add-item-btn {
+    display: flex; align-items: center; justify-content: center;
+    gap: 6px; width: 100%; margin-top: 8px; padding: 10px;
+    border: 1.5px dashed var(--border); border-radius: 12px;
+    background: none; color: var(--muted); font-size: 13px;
+    cursor: pointer; font-family: inherit; transition: all 0.2s;
+  }
+  .add-item-btn:hover { border-color: var(--brown-light); color: var(--brown); }
+
+  /* ── ITEM EDIT MODAL ── */
+  .item-edit-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+    z-index: 400; align-items: flex-end; justify-content: center;
+  }
+  .item-edit-overlay.open { display: flex; }
+  .item-edit-sheet {
+    background: var(--bg); border-radius: 24px 24px 0 0;
+    width: 100%; max-width: 430px; padding: 20px 20px 40px;
+  }
+  .item-edit-handle {
+    width: 36px; height: 4px; background: var(--border);
+    border-radius: 2px; margin: 0 auto 18px;
+  }
+  .item-edit-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .item-edit-header h3 { font-size: 16px; color: var(--dark); }
+  .item-delete-btn {
+    font-size: 13px; color: #c0392b; cursor: pointer;
+    background: none; border: none; font-family: inherit; padding: 4px 8px;
+  }
+  .ie-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .ie-field { flex: 1; }
+  .ie-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; letter-spacing: 0.07em; }
+  .ie-input {
+    width: 100%; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font-size: 14px;
+    color: var(--dark); outline: none; font-family: inherit;
+  }
+  .ie-input:focus { border-color: var(--brown-light); }
+  .ie-icon-preview { font-size: 24px; text-align: center; padding: 6px; }
+  .ie-save-btn {
+    width: 100%; background: var(--dark); color: white;
+    border: none; border-radius: 14px; padding: 14px;
+    font-size: 15px; cursor: pointer; font-family: inherit; margin-top: 4px;
+  }
+  .ie-link-open {
+    display: inline-block; font-size: 12px; color: var(--brown);
+    margin-top: 4px; cursor: pointer; text-decoration: underline;
+  }
+
+  /* ── MAP LINKS ── */
+  .map-day-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 12px;
+    margin-bottom: 6px; text-decoration: none; color: var(--dark);
+  }
+  .map-day-row:active { background: var(--bg); }
+  .map-day-badge {
+    font-size: 11px; color: var(--brown); background: var(--bg);
+    border-radius: 6px; padding: 2px 7px; font-weight: 600;
+    flex-shrink: 0; white-space: nowrap;
+  }
+  .map-day-label { flex: 1; font-size: 13px; }
+  .map-day-icon { font-size: 14px; }
+
+  /* ── SPOTS OVERVIEW ── */
+  .region-block { margin-bottom: 16px; }
+  .region-title {
+    font-size: 11px; font-weight: 700; color: var(--brown);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    padding-bottom: 7px; border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .spot-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 5px; text-decoration: none; color: var(--dark);
+  }
+  .spot-row:active { background: var(--bg); }
+  .spot-icon { font-size: 18px; flex-shrink: 0; }
+  .spot-name { flex: 1; font-size: 13px; line-height: 1.3; font-weight: 500; }
+  /* ── SPOT CARD (新版雙按鈕) ── */
+  .spot-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px 10px; margin-bottom: 8px;
+  }
+  .spot-top {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  }
+  .spot-actions { display: flex; gap: 8px; }
+  .spot-act-btn {
+    flex: 1; text-align: center; padding: 7px 0;
+    border-radius: 10px; border: 1px solid var(--border);
+    font-size: 12px; text-decoration: none; color: var(--dark);
+    background: var(--bg); line-height: 1.2;
+  }
+  .spot-act-btn:active { background: var(--border); }
+  .spot-act-blog {
+    background: #f5efe7; border-color: #dfc9af; color: var(--brown);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .today-card, .info-banner, .grid-card { animation: fadeUp 0.35s ease both; }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<div class="header">
+  <div class="header-sub" id="headerSub">Italia · France · 2026 夏</div>
+  <div class="header-title">
+    <span class="en" id="headerEn">Europe</span>
+    <span class="zh" id="headerZh">夏遊記</span>
+  </div>
+  <div class="settings-btn" onclick="openEdit()">⚙️</div>
+</div>
+
+<!-- ── DATE STRIP ── -->
+<div class="date-strip-wrap">
+  <div class="date-strip" id="dateStrip"></div>
+</div>
+
+<!-- ── PROGRESS ── -->
+<div>
+  <div class="progress-wrap">
+    <div class="prog-btn" onclick="prevDay()">‹</div>
+    <div class="prog-track" onclick="clickTrack(event)" id="progTrack">
+      <div class="prog-fill" id="progFill"></div>
+      <div class="prog-dot" id="progDot"></div>
+    </div>
+    <div class="prog-btn" onclick="nextDay()">›</div>
+  </div>
+  <div class="prog-label" id="progLabel">Day 1 / 11</div>
+</div>
+
+<!-- ── CONTENT ── -->
+<div class="content">
+
+  <!-- ══ PANEL: HOME ══ -->
+  <div id="panel-home">
+    <div id="routeCardSlot"></div>
+    <div class="info-banner" onclick="showFlightInfo()">
+      <span>✈ 出團資訊 · 航班時刻表</span>
+      <span class="arrow">›</span>
+    </div>
+    <div class="today-card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">📅</span> 今日行程</div>
+        <div class="card-more" onclick="openFullDay()">查看全部 ›</div>
+      </div>
+      <div id="timelineList"></div>
+      <div class="more-label" id="moreLabel" onclick="openFullDay()"></div>
+      <button class="add-item-btn" id="addItemBtn">＋ 新增行程</button>
+    </div>
+    <div class="overview-header">
+      <span class="title">功能總覽</span>
+      <span class="menu-link">Menu</span>
+    </div>
+    <div class="grid-2" style="padding-bottom:110px;">
+      <div class="grid-card" onclick="switchNav('map')">
+        <div class="gc-icon">🗺️</div>
+        <div class="gc-label">地圖</div>
+        <div class="gc-sub">行程路線總覽</div>
+      </div>
+      <div class="grid-card" onclick="switchNav('budget')">
+        <div class="gc-icon">💳</div>
+        <div class="gc-label">記帳</div>
+        <div class="gc-sub">旅費追蹤</div>
+      </div>
+      <div class="grid-card" onclick="switchNav('spots')">
+        <div class="gc-icon">🏛️</div>
+        <div class="gc-label">景點</div>
+        <div class="gc-sub">依地區總覽</div>
+      </div>
+      <div class="grid-card" onclick="switchNav('pack')">
+        <div class="gc-icon">🧳</div>
+        <div class="gc-label">打包清單</div>
+        <div class="gc-sub">行李確認</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PANEL: 地圖 ══ -->
+  <div id="panel-map" style="display:none; padding-bottom:110px;">
+    <div class="edit-back" onclick="switchNav('home')" style="margin-bottom:4px;">← 返回</div>
+    <div id="mapLinksSection"></div>
+  </div>
+
+  <!-- ══ PANEL: 景點 ══ -->
+  <div id="panel-spots" style="display:none; padding-bottom:110px;">
+    <div class="edit-back" onclick="switchNav('home')" style="margin-bottom:4px;">← 返回</div>
+    <div class="overview-header"><span class="title">景點 & 停車總覽</span><span class="menu-link">依地區</span></div>
+    <div class="info-banner" style="cursor:default;">
+      <span>🚗 Alba、Antibes、Aix 三個 Airbnb 均有自有停車位；以下公共停車場僅供白天觀光時使用。</span>
+    </div>
+
+    <!-- Alba & Langhe -->
+    <div class="region-block">
+      <div class="region-title">🇮🇹 義大利 · Alba & Langhe</div>
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🏠</span><span class="spot-name">Alba Airbnb · ✅ 自有停車位</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Corso+Italia+2+Alba+Cuneo+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">住宿過夜直接停</span>
+        </div>
+      </div>
+
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🚶</span><span class="spot-name">Alba 舊城 · Via Vittorio Emanuele</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Via+Vittorio+Emanuele+Alba+CN+Italy" target="_blank">🗺️ Google Maps</a>
+          <a class="spot-act-btn spot-act-blog" href="https://taste-of-milano.com/2019/11/24/langhe/" target="_blank">📖 中文介紹</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🌰</span><span class="spot-name">Alba · Torta di Nocciole 榛果甜點</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=pasticceria+torta+di+nocciole+Alba+Italy" target="_blank">🗺️ 找甜點店</a>
+          <a class="spot-act-btn spot-act-blog" href="https://maps.google.com/?q=Pasticceria+Berta+Alba+Italy" target="_blank">🍰 Berta</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🅿️</span><span class="spot-name">Alba 舊城觀光備選停車 · Piazza Marconi / Piazza Cagnasso</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Piazza+Marconi+Alba+CN+Italy" target="_blank">🗺️ Piazza Marconi</a>
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Piazza+Cagnasso+Alba+CN+Italy" target="_blank">🗺️ Piazza Cagnasso</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🏰</span><span class="spot-name">Barbaresco · Torre di Barbaresco</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Torre+di+Barbaresco+Italy" target="_blank">🗺️ Google Maps</a>
+          <a class="spot-act-btn spot-act-blog" href="https://taste-of-milano.com/2019/11/24/langhe/" target="_blank">📖 中文介紹</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🍷</span><span class="spot-name">Enoteca Regionale del Barbaresco</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Enoteca+Regionale+del+Barbaresco+Italy" target="_blank">🗺️ Google Maps</a>
+          <a class="spot-act-btn spot-act-blog" href="https://taste-of-milano.com/2019/11/24/langhe/" target="_blank">📖 中文介紹</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🅿️</span><span class="spot-name">Barbaresco 建議停車 · Strada Giro della Valle</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Strada+Giro+della+Valle+Barbaresco+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">村外停車再步行</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🏘️</span><span class="spot-name">Neive 中世紀古村</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Neive+historic+centre+Italy" target="_blank">🗺️ Google Maps</a>
+          <a class="spot-act-btn spot-act-blog" href="https://taste-of-milano.com/2019/11/24/langhe/" target="_blank">📖 中文介紹</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🅿️</span><span class="spot-name">Neive 建議停車 · Via Circonvallazione</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Via+Circonvallazione+Neive+CN+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">避開古城 ZTL</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menton -->
+    <div class="region-block">
+      <div class="region-title">🇫🇷 法國 · Menton</div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🍋</span><span class="spot-name">Menton 老城 & 海濱</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Vieux+Menton+France" target="_blank">🗺️ Google Maps</a>
+          <a class="spot-act-btn spot-act-blog" href="https://www.menton-riviera-merveilles.co.uk/menton-and-its-coastline/our-must-see-attractions/menton-old-town/" target="_blank">📖 官方介紹</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🅿️</span><span class="spot-name">Menton 建議停車 · Parking du Bastion</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Parking+du+Bastion+Menton+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">靠近海濱/老城下緣</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nice & Villefranche -->
+    <div class="region-block">
+      <div class="region-title">🇫🇷 法國 · Nice & Villefranche-sur-Mer</div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🏺</span><span class="spot-name">Cours Saleya · 星期一古董市集</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Cours+Saleya+Nice+France" target="_blank">🗺️ Google Maps</a>
+          <a class="spot-act-btn spot-act-blog" href="https://www.bring-you.info/zh-tw/vieux-nice" target="_blank">📖 中文介紹</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🏘️</span><span class="spot-name">Vieux-Nice 舊城</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Vieux+Nice+France" target="_blank">🗺️ Google Maps</a>
+          <a class="spot-act-btn spot-act-blog" href="https://www.bring-you.info/zh-tw/vieux-nice" target="_blank">📖 中文介紹</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🌊</span><span class="spot-name">Promenade des Anglais</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Promenade+des+Anglais+Nice+France" target="_blank">🗺️ Google Maps</a>
+          <a class="spot-act-btn spot-act-blog" href="https://travelwithmiya.com/things-to-do-in-nice/" target="_blank">📖 中文介紹</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🍽️</span><span class="spot-name">Le Panier · 8/24 午餐【已訂位】</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=5+Rue+Barillerie+Nice+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">13:00 · 4-course</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🅿️</span><span class="spot-name">Nice 建議停車 · Parking Sulzer</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Parking+Sulzer+Nice+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">舊城/海濱皆方便</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🎨</span><span class="spot-name">Villefranche-sur-Mer【有體力再去】</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Villefranche-sur-Mer+Old+Town+France" target="_blank">🗺️ Google Maps</a>
+          <a class="spot-act-btn spot-act-blog" href="https://bishdream.com/villefranche-sur-mer-france/" target="_blank">📖 中文介紹</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🅿️</span><span class="spot-name">Villefranche 建議停車 · Parking Wilson</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Parking+Wilson+8+Place+Wilson+Villefranche-sur-Mer+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">靠近港口/舊城</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Antibes -->
+    <div class="region-block">
+      <div class="region-title">🇫🇷 法國 · Antibes</div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🧺</span><span class="spot-name">Marché Provençal</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Marche+Provencal+Antibes+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">8/25 上午</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🌊</span><span class="spot-name">Plage de la Gravette & 城牆海濱</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Plage+de+la+Gravette+Antibes+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">短距離慢走</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🖼️</span><span class="spot-name">Musée Picasso Antibes</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Musee+Picasso+Antibes+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">午後室內行程</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">⚓</span><span class="spot-name">Port Vauban</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Port+Vauban+Antibes+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">黃昏散步</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🅿️</span><span class="spot-name">Antibes 老城觀光停車 · Q-Park Pré-des-Pêcheurs</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Q-Park+Pre+des+Pecheurs+Antibes+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">Picasso 約 500m</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🏠</span><span class="spot-name">Antibes AirBnB · 自有停車位</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=15+Avenue+Docteur+Dautheville+Antibes+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">✅ Airbnb 自有停車位</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aix -->
+    <div class="region-block">
+      <div class="region-title">🇫🇷 法國 · Aix-en-Provence</div>
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🏠</span><span class="spot-name">Aix Airbnb · ✅ 自有停車位</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=6+Allee+des+Peupliers+Aix-en-Provence+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">住宿過夜直接停</span>
+        </div>
+      </div>
+
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">☕</span><span class="spot-name">Cours Mirabeau</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Cours+Mirabeau+Aix-en-Provence+France" target="_blank">🗺️ Google Maps</a>
+          <a class="spot-act-btn spot-act-blog" href="https://lillian.tw/aix-en-provence/" target="_blank">📖 中文介紹</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🚶</span><span class="spot-name">Aix 舊城</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Vieil+Aix+Aix-en-Provence+France" target="_blank">🗺️ Google Maps</a>
+          <a class="spot-act-btn spot-act-blog" href="https://lillian.tw/aix-en-provence/" target="_blank">📖 中文介紹</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🅿️</span><span class="spot-name">Aix 市中心觀光備選停車 · Parking Rotonde</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Parking+Rotonde+Aix-en-Provence+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">進市中心時才需要</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Luberon -->
+    <div class="region-block">
+      <div class="region-title">🇫🇷 法國 · Luberon</div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🌊</span><span class="spot-name">L'Isle-sur-la-Sorgue</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=L%27Isle-sur-la-Sorgue+France" target="_blank">🗺️ Google Maps</a>
+          <a class="spot-act-btn spot-act-blog" href="https://wisebaby.tw/islesurlasorgue/" target="_blank">📖 中文介紹</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🧺</span><span class="spot-name">L'Isle · 週四 Provençal Market</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Marche+L%27Isle-sur-la-Sorgue+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">週四早市</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🅿️</span><span class="spot-name">L'Isle 建議停車 · Parking des Névons</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Parking+des+Nevons+L%27Isle-sur-la-Sorgue+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">靠近市中心</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🏔️</span><span class="spot-name">Gordes 山城</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Gordes+Village+France" target="_blank">🗺️ Google Maps</a>
+          <a class="spot-act-btn spot-act-blog" href="https://tripper.tw/gordes/" target="_blank">📖 中文介紹</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🅿️</span><span class="spot-name">Gordes 建議停車 · Parking Charles de Gaulle</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Parking+Charles+de+Gaulle+Gordes+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">村中心上方大型停車</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🎨</span><span class="spot-name">Roussillon 赭石村</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Roussillon+Village+Vaucluse+France" target="_blank">🗺️ Google Maps</a>
+          <a class="spot-act-btn spot-act-blog" href="https://oui-my-france.com/visit-roussillon-provence-france/" target="_blank">📖 中文介紹</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🟠</span><span class="spot-name">Sentier des Ocres【視體力】</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Sentier+des+Ocres+Roussillon+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">長者可略過步道</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🅿️</span><span class="spot-name">Roussillon 建議停車 · Parking des Ocres</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Parking+des+Ocres+Roussillon+France" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">離赭石步道最近</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Turin -->
+    <div class="region-block">
+      <div class="region-title">🇮🇹 義大利 · Turin</div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🏛️</span><span class="spot-name">Piazza Castello</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Piazza+Castello+Torino+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">8/28–29 輕鬆散步</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">☕</span><span class="spot-name">Bicerin / Gianduja 體驗</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Baratti+Milano+Torino+Italy" target="_blank">🗺️ Baratti & Milano</a>
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Al+Bicerin+Torino+Italy" target="_blank">☕ Al Bicerin</a>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🚗</span><span class="spot-name">AVIS Turin · 還車</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Avis+Turin+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">依正式租約站點為準</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Milan & Lake Como -->
+    <div class="region-block">
+      <div class="region-title">🇮🇹 義大利 · Milan & Lake Como</div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🏞️</span><span class="spot-name">Lake Como 一日遊 · 8/30</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Lake+Como+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">以少轉乘、少上下坡為主</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">⛪</span><span class="spot-name">Duomo di Milano</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Duomo+di+Milano+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">住宿步行可達</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🏛️</span><span class="spot-name">Galleria Vittorio Emanuele II</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Galleria+Vittorio+Emanuele+II+Milano+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">Duomo 旁</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🚶</span><span class="spot-name">Brera</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Brera+Milano+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">8/31 街區慢走</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🖼️</span><span class="spot-name">Pinacoteca di Brera · 9/1</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Pinacoteca+di+Brera+Milano+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">星期二</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🎨</span><span class="spot-name">Santa Maria delle Grazie / 最後的晚餐【若有票】</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Santa+Maria+delle+Grazie+Milano+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">依票券時間調整</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🏰</span><span class="spot-name">Castello Sforzesco · 9/2</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Castello+Sforzesco+Milano+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">上午輕鬆行程</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🌊</span><span class="spot-name">Navigli【有體力再去】</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Navigli+Milano+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">建議 Taxi 往返</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🍽️</span><span class="spot-name">Rovello 18 · 8/31 晚餐【已訂位】</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Rovello+18+Via+Ariberto+3+Milano+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">3 人 · 建議 Taxi</span>
+        </div>
+      </div>
+
+      <div class="spot-card">
+        <div class="spot-top"><span class="spot-icon">🍽️</span><span class="spot-name">Ratanà · 9/2 午餐【已訂位】</span></div>
+        <div class="spot-actions">
+          <a class="spot-act-btn" href="https://maps.google.com/?q=Ratana+Milano+Italy" target="_blank">🗺️ Google Maps</a>
+          <span class="spot-act-btn">米蘭代表料理</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PANEL: 記帳 ══ -->
+  <div id="panel-budget" style="display:none; padding-bottom:110px;">
+    <div class="edit-back" onclick="switchNav('home')" style="margin-bottom:4px;">← 返回</div>
+    <div class="overview-header"><span class="title">旅費記帳</span></div>
+    <div style="text-align:center; padding:40px 0; color:var(--muted); font-size:14px;">
+      💳<br><br>記帳功能開發中<br><span style="font-size:12px;">Coming soon</span>
+    </div>
+  </div>
+
+  <!-- ══ PANEL: 打包 ══ -->
+  <div id="panel-pack" style="display:none; padding-bottom:110px;">
+    <div class="edit-back" onclick="switchNav('home')" style="margin-bottom:4px;">← 返回</div>
+    <div class="overview-header"><span class="title">打包清單</span></div>
+    <div style="text-align:center; padding:40px 0; color:var(--muted); font-size:14px;">
+      🧳<br><br>打包清單開發中<br><span style="font-size:12px;">Coming soon</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── BOTTOM NAV ── -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="switchNav('schedule')">
+    <span class="nav-icon">📅</span>行程
+  </div>
+  <div class="nav-item" onclick="switchNav('map')">
+    <span class="nav-icon">🗺️</span>地圖
+  </div>
+  <div class="nav-center">
+    <div class="nav-center-btn" onclick="switchNav('home')">🏠</div>
+    <div class="nav-label">首頁</div>
+  </div>
+  <div class="nav-item" onclick="switchNav('budget')">
+    <span class="nav-icon">💳</span>記帳
+  </div>
+  <div class="nav-item" onclick="switchNav('spots')">
+    <span class="nav-icon">🏛️</span>景點
+  </div>
+</div>
+
+<!-- ── FULL DAY MODAL ── -->
+<div class="modal-overlay" id="fullDayModal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="fullDayTitle">今日完整行程</div>
+    <div id="fullDayList"></div>
+  </div>
+</div>
+
+<!-- ── SETTINGS EDIT PANEL ── -->
+<div class="edit-panel" id="editPanel">
+  <div class="edit-back" onclick="closeEdit()">← 返回</div>
+  <h2 style="font-size:20px;color:var(--dark);margin-bottom:24px;">編輯旅遊資訊</h2>
+
+  <div class="field-group">
+    <div class="field-label">TRIP NAME (English)</div>
+    <input class="field-input" id="ef-en" type="text" value="Europe" />
+  </div>
+  <div class="field-group">
+    <div class="field-label">旅遊名稱（中文）</div>
+    <input class="field-input" id="ef-zh" type="text" value="夏遊記" />
+  </div>
+  <div class="field-group">
+    <div class="field-label">副標題</div>
+    <input class="field-input" id="ef-sub" type="text" value="Buon Viaggio · 義大利之旅" />
+  </div>
+  <div class="field-group">
+    <div class="field-label">出發日期</div>
+    <input class="field-input" id="ef-start" type="date" value="2026-08-20" onchange="rebuildDays()" />
+  </div>
+  <div class="field-group">
+    <div class="field-label">旅遊天數</div>
+    <input class="field-input" id="ef-days" type="number" value="16" min="1" max="30" onchange="rebuildDays()" />
+  </div>
+  <div class="field-group">
+    <div class="field-label">航班 / 出團資訊</div>
+    <textarea class="field-input" id="ef-flight">TK 0025  TPE → IST  08/20  21:45 → 08/21 05:10
+TK 1895  IST → MXP  08/21  12:20 → 14:10
+
+TK 1874  MXP → IST  09/03  10:45 → 14:40
+TK 124   IST → TPE  09/04  15:50 → 08:05(+1)
+
+租車：AVIS
+取車：08/21　MXP　還車：08/28　Turin</textarea>
+  </div>
+  <button class="save-btn" onclick="saveSettings()">儲存</button>
+</div>
+
+<!-- ── ITEM EDIT SHEET ── -->
+<div class="item-edit-overlay" id="itemEditOverlay" onclick="closeItemEdit(event)">
+  <div class="item-edit-sheet">
+    <div class="item-edit-handle"></div>
+    <div class="item-edit-header">
+      <h3 id="ie-mode-label">編輯行程</h3>
+      <button class="item-delete-btn" id="ie-delete-btn" onclick="deleteItem()">🗑 刪除</button>
+    </div>
+
+    <div class="ie-row">
+      <div class="ie-field" style="max-width:70px;">
+        <div class="ie-label">圖示 ICON</div>
+        <input class="ie-input ie-icon-preview" id="ie-icon" type="text" value="📍" maxlength="2" />
+      </div>
+      <div class="ie-field" style="max-width:90px;">
+        <div class="ie-label">時間</div>
+        <input class="ie-input" id="ie-time" type="text" placeholder="09:00" />
+      </div>
+      <div class="ie-field">
+        <div class="ie-label">標題</div>
+        <input class="ie-input" id="ie-title" type="text" placeholder="活動名稱" />
+      </div>
+    </div>
+
+    <div class="ie-row">
+      <div class="ie-field">
+        <div class="ie-label">備註 / 地址</div>
+        <input class="ie-input" id="ie-sub" type="text" placeholder="地點、說明、確認碼..." />
+      </div>
+    </div>
+
+    <div class="ie-row">
+      <div class="ie-field">
+        <div class="ie-label">🔗 連結（點擊圖示時開啟）</div>
+        <input class="ie-input" id="ie-url" type="url" placeholder="https://maps.google.com/..." />
+        <span class="ie-link-open" onclick="testLink()">測試連結 ↗</span>
+      </div>
+    </div>
+
+    <button class="ie-save-btn" onclick="saveItemEdit()">儲存</button>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const DAYS_OF_WEEK = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const MONTHS = ['01月','02月','03月','04月','05月','06月','07月','08月','09月','10月','11月','12月'];
+
+const DATA_VERSION = '20260817-final-airbnb-parking-v3';
+
+let tripData = {
+  en: 'Europe', zh: '夏遊記', sub: 'Italia · France · 2026 夏',
+  startDate: '2026-08-20', totalDays: 16,
+  flight: 'TK 0025  TPE → IST  08/20  21:45 → 08/21 05:10\nTK 1895  IST → MXP  08/21  12:20 → 14:10\n\nTK 1874  MXP → IST  09/03  10:45 → 14:40\nTK 124   IST → TPE  09/04  15:50 → 08:05(+1)\n\n租車：AVIS\n取車：08/21 16:30　Milano Malpensa Apt Terminal 1, Ferno 21010\n還車：08/28 16:30　Turin Porta Susa (TNI)\n　　　Via Giuseppe Giusti 1, Angolo Corso Bolzano, Turin 10121',
+  itinerary: {
+    0: [ // 08/20 Thu
+      { time: '21:45', title: 'TK 0025 出發 TPE → IST', sub: '桃園國際機場', icon: '✈️' },
+    ],
+    1: [ // 08/21 Fri
+      { time: '05:10', title: '抵達伊斯坦堡', sub: '伊斯坦堡機場 IST', icon: '🛬' },
+      { time: '12:20', title: 'TK 1895 轉機 IST → MXP', sub: '伊斯坦堡 → 米蘭馬爾彭薩', icon: '✈️' },
+      { time: '14:10', title: '抵達米蘭 MXP', sub: '米蘭馬爾彭薩機場', icon: '🛬' },
+      { time: '16:30', title: '取租車 · AVIS', sub: 'Milano Malpensa Apt Terminal 1, Ferno 21010', icon: '🚗', url: 'https://maps.google.com/?q=Milan+Malpensa+Airport+Terminal+1+Ferno+Italy' },
+      { time: '18:00', title: '開車 → Alba（車程約 1.5 小時）', sub: 'A26 往南接 A21，抵達 Langhe 葡萄酒之鄉', icon: '🚗', url: 'https://maps.google.com/?q=Alba+Cuneo+Italy' },
+      { time: '', title: '住宿 · DiVino Holiday Apartments', sub: 'Corso Italia 2, 12051 Alba, Italy · ✅ Airbnb 自有停車位', icon: '🏠', url: 'https://maps.google.com/?q=Corso+Italia+2+Alba+Cuneo+Italy' },
+      { time: '20:00', title: '🍽️ 晚餐 · Trattoria Del Bollito（米其林推薦）', sub: 'Via Don Giacomo Alberione 3A, Alba — 皮埃蒙特傳統料理，燉牛肉 bollito 是招牌', icon: '🥩', url: 'https://maps.google.com/?q=Trattoria+Del+Bollito+Via+Alberione+Alba+Italy' },
+    ],
+    2: [ // 08/22 Sat — Alba & Barbaresco 朗格酒鄉
+      { time: '', title: '住宿 · DiVino Holiday Apartments', sub: 'Corso Italia 2, 12051 Alba, Italy · ✅ Airbnb 自有停車位', icon: '🏠', url: 'https://maps.google.com/?q=Corso+Italia+2+Alba+Cuneo+Italy' },
+      // ── 早上 ──
+      { time: '09:00', title: '☕ Alba 舊城晨走', sub: 'Via Vittorio Emanuele 步行街，石板路小店、松露香氣從各角落飄來', icon: '🚶', url: 'https://maps.google.com/?q=Alba+old+town+Piemonte+Italy', blog: 'https://taste-of-milano.com/2019/11/24/langhe/' },
+      // ── 前往 Barbaresco ──
+      { time: '10:30', title: '開車 → Barbaresco（車程15分）', sub: '建議停 Strada Giro della Valle，再步行進村', icon: '🚗', url: 'https://maps.google.com/?q=Strada+Giro+della+Valle+Barbaresco+Italy' },
+      { time: '10:45', title: '🅿️ Barbaresco 停車 · Strada Giro della Valle', sub: '官方旅遊路線建議停車區；週末/假日注意單行方向', icon: '🅿️', url: 'https://maps.google.com/?q=Strada+Giro+della+Valle+Barbaresco+Italy' },
+      { time: '10:45', title: '☆ 巴巴瑞斯科塔 Torre di Barbaresco', sub: '中世紀古塔，360°俯瞰葡萄園丘陵，內有多媒體展覽，UNESCO 世界遺產景觀', icon: '🏰', url: 'https://maps.google.com/?q=Torre+di+Barbaresco+Cuneo+Italy', blog: 'https://taste-of-milano.com/2019/11/24/langhe/' },
+      { time: '11:30', title: 'Enoteca Regionale · 聖多納托教堂酒窖', sub: '廢棄教堂改建的地區品酒中心，Barbaresco 頂級酒莊齊聚，試飲必訪', icon: '🍷', url: 'https://maps.google.com/?q=Enoteca+Regionale+del+Barbaresco+Italy', blog: 'https://taste-of-milano.com/2019/11/24/langhe/' },
+      // ── 午餐 ──
+      { time: '13:00', title: '🍽️ Koki Wine Bar · 午餐', sub: 'Piazza del Municipio，日式職人經營，松露料理＋當地 Barbaresco 酒搭配絕妙', icon: '🍜', url: 'https://maps.google.com/?q=Koki+Wine+Bar+Barbaresco+Italy' },
+      // ── 下午 ──
+      { time: '15:00', title: '☆ Neive 古村（車程10分）', sub: '週六古城 ZTL 11:00–18:00；停 Via Circonvallazione 外圍再步行進村', icon: '🏘️', url: 'https://maps.google.com/?q=Via+Circonvallazione+Neive+CN+Italy', blog: 'https://taste-of-milano.com/2019/11/24/langhe/' },
+      { time: '16:30', title: '返回 Alba', sub: '沿途葡萄園黃昏光線最美，約15分鐘車程', icon: '🚗', url: 'https://maps.google.com/?q=Alba+Cuneo+Italy' },
+      { time: '17:15', title: '🌰 Alba 榛果甜點', sub: '找 Torta di Nocciole / Nocciola Piemonte IGP，作為 Langhe 代表甜點', icon: '🍰', url: 'https://maps.google.com/?q=pasticceria+Alba+Piemonte+Italy' },
+    ],
+    3: [ // 08/23 Sun — Alba → Menton → Antibes（長者友善版）
+      { time: '08:30', title: '出發 · Alba → Menton', sub: '移動日以 Menton 為主要停留點；不再加入 Dolceacqua、Sanremo、Ventimiglia，預留途中休息與夏季塞車', icon: '🚗', url: 'https://maps.google.com/?q=Menton+France' },
+      { time: '12:30', title: '🅿️ 抵達 Menton · 停車', sub: '建議停老城下方或海港附近，減少上坡步行', icon: '🅿️', url: 'https://maps.google.com/?q=Parking+du+Bastion+Menton+France' },
+      { time: '12:45', title: '🍽️ Menton 午餐', sub: '移動日以輕鬆午餐為主', icon: '🍽️', url: 'https://maps.google.com/?q=restaurant+Menton+Vieux+Menton+France' },
+      { time: '14:00', title: '🍋 Menton 老城下緣 & 海濱散步', sub: '以 Rue Saint-Michel、海濱與港口為主；Saint-Michel 教堂階梯視長者體力決定', icon: '🍋', url: 'https://maps.google.com/?q=Menton+Old+Town+France' },
+      { time: '15:30', title: '開車 → Antibes', sub: '夏季 Côte d’Azur 交通預留 1–1.5 小時', icon: '🚗', url: 'https://maps.google.com/?q=Antibes+France' },
+      { time: '17:00', title: '住宿入住 · Antibes AirBnB', sub: '15 Avenue Docteur Dautheville, 2F, Antibes 06160 · ✅ Airbnb 自有停車位', icon: '🏠', url: 'https://maps.google.com/?q=15+Avenue+Docteur+Dautheville+Antibes+06160+France' },
+      { time: '17:30', title: '🛒 簡單採買 / 休息', sub: '住宿附近採買即可；大型超市只在有需要時開車前往', icon: '🛒', url: 'https://maps.google.com/?q=Carrefour+City+Juan-les-Pins+Antibes' },
+      { time: '19:00', title: '晚餐 · Juan-les-Pins / Antibes', sub: '住宿附近步行可達餐廳，第一晚不再安排額外開車', icon: '🍽️', url: 'https://maps.google.com/?q=restaurant+Juan+les+Pins+Antibes' },
+      { time: '', title: '洗衣', sub: '', icon: '🧺' },
+    ],
+    4: [ // 08/24 Mon — Nice + Le Panier + Villefranche（長者友善版）
+      { time: '08:45', title: '出發 → Nice', sub: '導航 Parking Sulzer，位置介於舊城與 Promenade des Anglais 之間', icon: '🚗', url: 'https://maps.google.com/?q=Parking+Sulzer+Nice+France' },
+      { time: '09:20', title: '🅿️ Nice · Parking Sulzer', sub: '靠近 Cours Saleya / Vieux-Nice / 海濱，適合減少長者步行', icon: '🅿️', url: 'https://maps.google.com/?q=Parking+Sulzer+Nice+France' },
+      { time: '09:30', title: 'Cours Saleya 星期一古董市集', sub: '星期一為古董／跳蚤市場，不是一般花市；慢慢逛即可', icon: '🏺', url: 'https://maps.google.com/?q=Cours+Saleya+Nice+France', blog: 'https://www.bring-you.info/zh-tw/vieux-nice' },
+      { time: '10:30', title: 'Vieux-Nice 舊城輕鬆散步', sub: '選主要巷弄與廣場，不追求把整個舊城走完', icon: '🏘️', url: 'https://maps.google.com/?q=Vieux-Nice+Old+Town+Nice+France', blog: 'https://www.bring-you.info/zh-tw/vieux-nice' },
+      { time: '11:30', title: 'Promenade des Anglais', sub: '平坦海濱步道；Castle Hill 改為視體力，不列必去', icon: '🌊', url: 'https://maps.google.com/?q=Promenade+des+Anglais+Nice+France', blog: 'https://travelwithmiya.com/things-to-do-in-nice/' },
+      { time: '13:00', title: '☆ Le Panier · 法式創意料理【已訂位】', sub: '5 Rue Barillerie，Vieux-Nice；午間四道套餐 €90/人，預留約 2 小時', icon: '🍽️', url: 'https://maps.app.goo.gl/cH9Qc5YJ578EhYMS9' },
+      { time: '15:15', title: '☕ 午餐後休息 / 咖啡', sub: '高溫時段不趕景點，讓長者休息', icon: '☕', url: 'https://maps.google.com/?q=Vieux+Nice+France' },
+      { time: '16:15', title: '☆ Villefranche-sur-Mer【有體力再去】', sub: '導航 Parking Wilson；靠近港口與舊城。若午餐後疲累，直接回 Antibes', icon: '🎨', url: 'https://maps.google.com/?q=Parking+Wilson+8+Place+Wilson+Villefranche-sur-Mer+France', blog: 'https://bishdream.com/villefranche-sur-mer-france/' },
+      { time: '18:00', title: '返回 Antibes', sub: '取消 Èze 與 Jardin Exotique，避免下午再爬坡', icon: '🚗', url: 'https://maps.google.com/?q=Antibes+France' },
+    ],
+    5: [ // 08/25 Tue — Antibes 一日慢遊（長者友善）
+      { time: '', title: '住宿 · Antibes AirBnB', sub: '15 Avenue Docteur Dautheville, 2F, Antibes 06160 · ✅ Airbnb 自有停車位', icon: '🏠', url: 'https://maps.google.com/?q=15+Avenue+Docteur+Dautheville+Antibes+06160+France' },
+      { time: '09:30', title: '前往 Antibes 老城', sub: 'Airbnb 車留住宿也可以；若想把步行壓到最低，可開到 Q-Park Pré-des-Pêcheurs，距 Picasso Museum 約 500m', icon: '🚗', url: 'https://maps.google.com/?q=Q-Park+Pre+des+Pecheurs+Antibes+France' },
+      { time: '09:45', title: '🅿️ Antibes · Q-Park Pré-des-Pêcheurs', sub: '大型地下停車場，老城、Marché Provençal、Picasso Museum 都方便', icon: '🅿️', url: 'https://maps.google.com/?q=Q-Park+Pre+des+Pecheurs+Antibes+France' },
+      { time: '10:00', title: '🧺 Marché Provençal + 老城慢走', sub: '逛普羅旺斯市場、Cours Masséna 與周邊巷弄；以平緩短距離為主，不趕行程', icon: '🧺', url: 'https://maps.google.com/?q=Marche+Provencal+Antibes+France' },
+      { time: '11:15', title: '🌊 海牆 / Plage de la Gravette', sub: '從老城邊緣看地中海與城牆；若天氣太熱可提前找咖啡館休息', icon: '🌊', url: 'https://maps.google.com/?q=Plage+de+la+Gravette+Antibes+France' },
+      { time: '12:15', title: '🍽️ 午餐 · Antibes 老城', sub: '安排有冷氣或舒適座位的餐廳，午餐後不要立即趕景點', icon: '🍽️', url: 'https://maps.google.com/?q=restaurant+Vieil+Antibes+France' },
+      { time: '14:00', title: '🖼️ Musée Picasso', sub: '室內參觀約 1–1.5 小時；若長者疲累，可縮短參觀或改為回住宿休息', icon: '🖼️', url: 'https://maps.google.com/?q=Musee+Picasso+Antibes+France' },
+      { time: '15:30', title: '☕ 下午休息', sub: '咖啡館或回 AirBnB 午休；8 月午後高溫時以休息優先', icon: '☕', url: '' },
+      { time: '17:00', title: '⚓ Port Vauban 黃昏散步', sub: '港口、遊艇與城牆景色；只走 30–45 分鐘即可', icon: '⚓', url: 'https://maps.google.com/?q=Port+Vauban+Antibes+France' },
+      { time: '18:00', title: '返回 Juan-les-Pins / AirBnB', sub: '晚餐前休息，不再安排 Cannes 或其他城市', icon: '🏠', url: 'https://maps.google.com/?q=Juan-les-Pins+Antibes+France' },
+      { time: '19:30', title: '🍽️ 晚餐 · Juan-les-Pins / Antibes', sub: '住宿附近用餐，結束輕鬆的一天', icon: '🍽️', url: 'https://maps.google.com/?q=restaurant+Juan+les+Pins+Antibes+France' },
+    ],
+    6: [ // 08/26 Wed — 抵達 Aix，下午輕鬆初探
+      { time: '', title: '住宿 · Aix-en-Provence AirBnB', sub: '6 Allée des Peupliers, Aix-en-Provence 13100 · ✅ Airbnb 自有停車位', icon: '🏠', url: 'https://maps.google.com/?q=6+Allee+des+Peupliers+Aix-en-Provence+France' },
+      { time: '10:00', title: 'Antibes 出發 → Aix-en-Provence', sub: '抓約 2 小時並預留夏季交通緩衝', icon: '🚗', url: 'https://maps.google.com/?q=Aix-en-Provence+France' },
+      { time: '12:15', title: '抵達 Aix · 午餐 / 安頓', sub: 'Airbnb 有自有停車位。若之後不想走太遠、要開車進市中心，再使用 Parking Rotonde', icon: '🏠', url: 'https://maps.google.com/?q=Parking+Rotonde+Aix-en-Provence+France' },
+      { time: '', title: '洗衣', sub: '', icon: '🧺' },
+      { time: '16:00', title: '☕ Cours Mirabeau 米拉波大道初探', sub: '普羅旺斯最美林蔭大道，苔蘚噴泉旁的傳統咖啡館，悠閒下午時光', icon: '☕', url: 'https://maps.google.com/?q=Cours+Mirabeau+Aix-en-Provence', blog: 'https://lillian.tw/aix-en-provence/' },
+      { time: '17:00', title: '舊城巷弄漫步', sub: '石板巷弄、老噴泉、小廣場，感受 Aix 傍晚悠閒氛圍', icon: '🚶', url: 'https://maps.google.com/?q=Vieux+Aix+old+town+Aix-en-Provence', blog: 'https://lillian.tw/aix-en-provence/' },
+      { time: '19:30', title: '🍷 晚餐 · Cours Mirabeau 旁餐廳', sub: '露天座位搭配普羅旺斯紅酒，輕鬆收尾第一晚', icon: '🍷', url: 'https://maps.google.com/?q=restaurant+Cours+Mirabeau+Aix-en-Provence' },
+    ],
+    7: [ // 08/27 Thu — 呂貝隆山區車遊
+      // ── 早上 ──
+      { time: '08:30', title: '出發 → L\'Isle-sur-la-Sorgue', sub: '導航 Parking des Névons；靠近市中心與週四市場', icon: '🚗', url: 'https://maps.google.com/?q=Parking+des+Nevons+L%27Isle-sur-la-Sorgue+France' },
+      { time: '09:30', title: '🌊 索格島運河水鄉漫步', sub: '「法國的威尼斯」，清澈索格河穿城而過，水車與吊橋映於水面', icon: '🌊', url: 'https://maps.google.com/?q=L\'Isle-sur-la-Sorgue+France', blog: 'https://wisebaby.tw/islesurlasorgue/' },
+      { time: '10:00', title: '🧺 週四 Provençal Market', sub: '星期四為普羅旺斯市集；大型古董／跳蚤市場以星期日更具代表性', icon: '🏺', url: 'https://maps.google.com/?q=Marché+antiques+L\'Isle-sur-la-Sorgue+France', blog: 'https://wisebaby.tw/islesurlasorgue/' },
+      // ── 中午 ──
+      { time: '11:00', title: '開車 → Gordes', sub: '導航 Parking Charles de Gaulle；村中心上方的大型公共停車場', icon: '🚗', url: 'https://maps.google.com/?q=Parking+Charles+de+Gaulle+Gordes+France' },
+      { time: '11:30', title: '🏔️ 戈爾德 Gordes — 法國最美村莊', sub: '石砌山城俯瞰呂貝隆谷地，中世紀街巷與文藝復興城堡，免費漫步', icon: '🏔️', url: 'https://maps.google.com/?q=Gordes+Village+Luberon+France', blog: 'https://tripper.tw/gordes/' },
+      { time: '13:00', title: '🍽️ 午餐 · Gordes 村內餐廳', sub: '山頂餐廳俯瞰山谷，普羅旺斯燉菜 Ratatouille、羊乳酪沙拉', icon: '🍽️', url: 'https://maps.google.com/?q=restaurant+Gordes+France' },
+      // ── 下午 ──
+      { time: '14:30', title: '開車 → Roussillon', sub: '導航 Parking des Ocres；距 Sentier des Ocres 最近，減少步行', icon: '🚗', url: 'https://maps.google.com/?q=Parking+des+Ocres+Roussillon+France' },
+      { time: '15:00', title: '🎨 魯西永赭石村 Roussillon', sub: '整座村莊以17種赭石天然顏料粉刷，黃昏時橘紅色彩最為震撼', icon: '🎨', url: 'https://maps.google.com/?q=Roussillon+Village+France', blog: 'https://oui-my-france.com/visit-roussillon-provence-france/' },
+      { time: '15:30', title: '☆ 赭石步道 Sentier des Ocres【視體力】', sub: '有體力才走；高溫或長者疲累時只逛 Roussillon 村即可', icon: '🟠', url: 'https://maps.google.com/?q=Sentier+des+Ocres+Roussillon+France', blog: 'https://oui-my-france.com/visit-roussillon-provence-france/' },
+      // ── 傍晚 ──
+      { time: '17:00', title: '返回 Aix-en-Provence（車程50分）', sub: '', icon: '🚗', url: '' },
+      { time: '19:30', title: '🍷 晚餐 · Aix 舊城', sub: '普羅旺斯紅酒＋主廚料理，為精彩的一天畫下句點', icon: '🍷', url: 'https://maps.google.com/?q=restaurant+Aix-en-Provence' },
+    ],
+    8: [ // 08/28 Fri — Aix → Turin 還 AVIS（安全緩衝版）
+      { time: '', title: '住宿 · Turin Booking.com', sub: 'Corso Stati Uniti 7, Crocetta, 10128 Turin', icon: '🏨' },
+      { time: '08:00', title: 'Aix-en-Provence 出發 → Turin', sub: '取消 Les Baux；跨國長途移動抓 5–5.5 小時含休息，避免趕還車', icon: '🚗', url: 'https://maps.google.com/?q=Turin+Italy' },
+      { time: '10:30', title: '途中休息', sub: '服務區休息、洗手間、補水，避免長時間連續駕駛', icon: '☕', url: '' },
+      { time: '13:30', title: '抵達 Turin · 午餐', sub: '先進市區簡單午餐，不把行程排太滿', icon: '🍽️', url: 'https://maps.google.com/?q=Turin+Italy' },
+      { time: '15:00', title: '加油 / 整理行李 / 還車準備', sub: '拍攝車況、油量、里程；保留足夠時間處理 AVIS 還車', icon: '⛽', url: '' },
+      { time: '16:00', title: '還租車 · AVIS Turin', sub: '依 AVIS 訂單指定站點辦理；保留至少 30 分鐘緩衝', icon: '🚗', url: 'https://maps.google.com/?q=Avis+Turin+Italy' },
+      { time: '17:00', title: '入住 · Turin Booking.com', sub: 'Corso Stati Uniti 7, Crocetta, 10128 Turin', icon: '🏨', url: 'https://maps.google.com/?q=Corso+Stati+Uniti+7+Turin+Italy' },
+      { time: '18:00', title: '🍫 Turin 傍晚輕鬆散步', sub: '市中心咖啡館／Gianduja／Bicerin；不再安排大型景點', icon: '🍫', url: 'https://maps.google.com/?q=Piazza+Castello+Turin+Italy' },
+    ],
+    9: [ // 08/29 Sat — Turin → Milan
+      { time: '09:30', title: 'Turin 上午自由活動', sub: '咖啡館、Piazza Castello／市中心散步；以輕鬆為主', icon: '☕', url: 'https://maps.google.com/?q=Piazza+Castello+Turin+Italy' },
+      { time: '12:00', title: '午餐 · Turin', sub: '可補吃 Gianduiotto / Bicerin / Piedmont 料理', icon: '🍽️', url: 'https://maps.google.com/?q=Turin+restaurant' },
+      { time: '15:00', title: '前往 Milan', sub: '建議搭高速列車，避免再租車進米蘭市區', icon: '🚆', url: 'https://maps.google.com/?q=Milano+Centrale' },
+      { time: '傍晚', title: '抵達 Milan · 入住 Duomo 附近', sub: 'Via dell\'Ambrosiana, 22', icon: '🏨', url: 'https://maps.google.com/?q=Via+dell%27Ambrosiana+22+Milano+Italy' },
+      { time: '', title: '洗衣 / 休息', sub: '', icon: '🧺' },
+    ],
+    10: [ // 08/30 Sun — Lake Como
+      { time: '08:30', title: 'Lake Como 一日遊', sub: '以長者步行負擔為前提，避免安排過多上下坡與頻繁換船', icon: '🏞️', url: 'https://maps.google.com/?q=Lake+Como+Italy' },
+      { time: '傍晚', title: '返回 Milan', sub: '晚餐以住宿附近或簡單餐廳為主', icon: '🚆', url: 'https://maps.google.com/?q=Milano+Italy' },
+    ], // 08/30 Sun
+    11: [ // 08/31 Mon — Milan
+      { time: '09:30', title: 'Duomo + Galleria + Scala 周邊', sub: '住宿位置方便，上午以平坦短距離步行為主', icon: '⛪', url: 'https://maps.google.com/?q=Duomo+di+Milano' },
+      { time: '12:30', title: '午餐 · 待定', sub: '兩人午餐，建議選輕鬆、座位舒服、不過量的餐廳', icon: '🍽️', url: '' },
+      { time: '14:00', title: '回住宿午休', sub: '保留長者休息時間', icon: '🛏️', url: '' },
+      { time: '16:30', title: 'Brera 街區輕鬆散步', sub: '星期一 Pinacoteca di Brera 休館；只逛街區與咖啡館', icon: '🚶', url: 'https://maps.google.com/?q=Brera+Milano' },
+      { time: '19:30', title: '🍽️ 晚餐 · Rovello 18【已訂位 · 3人】', sub: 'Via Ariberto 3；建議直接搭 Taxi 往返', icon: '🍽️', url: 'https://maps.google.com/?q=Rovello+18+Via+Ariberto+3+Milano' },
+    ],
+    12: [ // 09/01 Tue — Milan
+      { time: '09:30', title: 'Pinacoteca di Brera / 市中心文化行程', sub: '若要入館，建議提前預約；控制在約 1.5–2 小時', icon: '🖼️', url: 'https://maps.google.com/?q=Pinacoteca+di+Brera+Milano' },
+      { time: '12:30', title: '午餐 · 待定（2人）', sub: '不需特地跑太遠，保留下午彈性', icon: '🍽️', url: '' },
+      { time: '14:30', title: '☆ 最後的晚餐【若已購票】', sub: '依實際票券時間調整；未購票則改為 Santa Maria delle Grazie 周邊', icon: '🎨', url: 'https://maps.google.com/?q=Santa+Maria+delle+Grazie+Milano' },
+      { time: '16:00', title: '回住宿休息', sub: '晚餐前保留 2 小時以上休息', icon: '🛏️', url: '' },
+      { time: '19:30', title: '晚餐 · 待定', sub: 'Trippa 已無位；建議另選現代義大利餐廳', icon: '🍽️', url: '' },
+      { time: '', title: '洗衣', sub: '', icon: '🧺' },
+    ],
+    13: [ // 09/02 Wed — Milan
+      { time: '09:30', title: 'Castello Sforzesco / Parco Sempione', sub: '上午排一個主要區域即可；以平坦動線為主', icon: '🏰', url: 'https://maps.google.com/?q=Castello+Sforzesco+Milano' },
+      { time: '12:30', title: '🍽️ 午餐 · Ratanà【已訂位】', sub: '建議優先留意 Risotto alla Milanese / Ossobuco 等米蘭代表料理', icon: '🍽️', url: 'https://maps.google.com/?q=Ratana+Milano' },
+      { time: '14:30', title: '回住宿午休', sub: '中午正式用餐後不急著續跑景點', icon: '🛏️', url: '' },
+      { time: '17:00', title: '☆ Navigli【有體力再去】', sub: '路面較不平；可直接搭 Taxi 到核心區短走 30–45 分鐘', icon: '🌊', url: 'https://maps.google.com/?q=Navigli+Milano' },
+      { time: '19:30', title: '☆ 晚餐建議 · Masuelli San Marco（待訂）', sub: '可吃 Cotoletta alla Milanese / Mondeghili；避免與中午 Ratanà 重複', icon: '🍽️', url: 'https://maps.google.com/?q=Trattoria+Masuelli+San+Marco+Milano' },
+    ],
+    14: [ // 09/03 Thu
+      { time: '10:45', title: 'TK 1874 出發 MXP → IST', sub: '米蘭馬爾彭薩 → 伊斯坦堡', icon: '✈️' },
+      { time: '14:40', title: '抵達伊斯坦堡 IST', sub: '伊斯坦堡機場', icon: '🛬' },
+    ],
+    15: [ // 09/04 Fri
+      { time: '15:50', title: 'TK 124 出發 IST → TPE', sub: '伊斯坦堡 → 桃園', icon: '✈️' },
+      { time: '08:05', title: '抵達台北 (+1)', sub: '桃園國際機場', icon: '🏡' },
+    ],
+  }
+};
+
+// ── 每日路線地圖 ──
+// times[i] = 第 i 站到第 i+1 站所需時間
+const dayMaps = {
+  0: {
+    label: '出發路線',
+    stops: [{ icon: '🏠', label: '台北' }, { icon: '✈️', label: 'TPE' }, { icon: '🌙', label: 'IST' }],
+    times: ['車程 60分', '飛行 12h'],
+    url: 'https://www.google.com/maps/dir/Taiwan+Taoyuan+International+Airport/Istanbul+Airport+IST'
+  },
+  1: {
+    label: '抵達 → AVIS T1 → Alba',
+    stops: [{ icon: '✈️', label: 'MXP\nT1' }, { icon: '🚗', label: 'AVIS\nFerno' }, { icon: '🍷', label: 'Alba\n住宿' }],
+    times: ['步行 5分', '車程 1.5h'],
+    url: 'https://www.google.com/maps/dir/Milan+Malpensa+Airport+Terminal+1/Ferno+21010+Italy/Corso+Italia+2+Alba+Cuneo+Italy'
+  },
+  2: {
+    label: 'Alba → Barbaresco → Neive → Alba',
+    stops: [
+      { icon: '🏠', label: 'Alba' },
+      { icon: '🅿️', label: 'Barbaresco\n停車' },
+      { icon: '🍷', label: 'Barbaresco' },
+      { icon: '🅿️', label: 'Neive\n停車' },
+      { icon: '🏘️', label: 'Neive' },
+      { icon: '🏠', label: 'Alba' }
+    ],
+    times: ['開車 15分', '步行', '開車 10分', '步行', '開車 15分'],
+    url: 'https://www.google.com/maps/dir/Alba+Italy/Strada+Giro+della+Valle+Barbaresco+Italy/Barbaresco+Italy/Via+Circonvallazione+Neive+Italy/Neive+Italy/Alba+Italy'
+  },
+  3: {
+    label: 'Alba → Menton 停車 → Antibes',
+    stops: [
+      { icon: '🍷', label: 'Alba' },
+      { icon: '🅿️', label: 'Bastion\nMenton' },
+      { icon: '🍋', label: 'Menton' },
+      { icon: '🏖️', label: 'Antibes\n住宿' }
+    ],
+    times: ['長途移動＋休息', '步行', '開車約 1–1.5h'],
+    url: 'https://www.google.com/maps/dir/Alba+Italy/Parking+du+Bastion+Menton+France/Vieux+Menton+France/15+Avenue+Docteur+Dautheville+Antibes+France'
+  },
+  4: {
+    label: 'Antibes → Nice Sulzer → Villefranche（選配）',
+    stops: [
+      { icon: '🏠', label: 'Antibes' },
+      { icon: '🅿️', label: 'Sulzer\nNice' },
+      { icon: '🍽️', label: 'Le Panier' },
+      { icon: '🅿️', label: 'Wilson\n選配' },
+      { icon: '🎨', label: 'Villefranche' },
+      { icon: '🏠', label: 'Antibes' }
+    ],
+    times: ['開車', '步行', '開車', '步行', '開車'],
+    url: 'https://www.google.com/maps/dir/15+Avenue+Docteur+Dautheville+Antibes/Parking+Sulzer+Nice+France/5+Rue+Barillerie+Nice+France/Parking+Wilson+Villefranche-sur-Mer+France/Villefranche-sur-Mer+France/15+Avenue+Docteur+Dautheville+Antibes'
+  },
+  5: {
+    label: 'Antibes 老城慢遊 · Pré-des-Pêcheurs',
+    stops: [
+      { icon: '🏠', label: 'Juan-les-Pins\nAirBnB\n✅停車' },
+      { icon: '🅿️', label: 'Pré-des-\nPêcheurs' },
+      { icon: '🧺', label: 'Marché' },
+      { icon: '🖼️', label: 'Picasso' },
+      { icon: '⚓', label: 'Port Vauban' },
+      { icon: '🏠', label: 'AirBnB' }
+    ],
+    times: ['短程開車', '步行', '步行', '步行', '短程返回'],
+    url: 'https://www.google.com/maps/dir/15+Avenue+Docteur+Dautheville+Antibes/Q-Park+Pre+des+Pecheurs+Antibes/Marche+Provencal+Antibes/Musee+Picasso+Antibes/Port+Vauban+Antibes/15+Avenue+Docteur+Dautheville+Antibes'
+  },
+  6: {
+    label: 'Antibes Airbnb → Aix Airbnb · 市中心停車備選',
+    stops: [
+      { icon: '🏠', label: 'Antibes' },
+      { icon: '🏠', label: 'Aix\nAirBnB\n✅停車' },
+      { icon: '🅿️', label: 'Rotonde\n備選' },
+      { icon: '☕', label: 'Cours\nMirabeau' }
+    ],
+    times: ['開車約 2h', '短程移動', '步行'],
+    url: 'https://www.google.com/maps/dir/15+Avenue+Docteur+Dautheville+Antibes/6+Allee+des+Peupliers+Aix-en-Provence/Parking+Rotonde+Aix-en-Provence/Cours+Mirabeau+Aix-en-Provence'
+  },
+  7: {
+    label: 'Luberon · 停車點整合',
+    stops: [
+      { icon: '🏠', label: 'Aix' },
+      { icon: '🅿️', label: 'Névons\nL’Isle' },
+      { icon: '🅿️', label: 'Charles de\nGaulle' },
+      { icon: '🅿️', label: 'Parking\ndes Ocres' },
+      { icon: '🏠', label: 'Aix' }
+    ],
+    times: ['開車 50–60分', '開車', '開車', '返回 Aix'],
+    url: 'https://www.google.com/maps/dir/Aix-en-Provence+France/Parking+des+Nevons+L%27Isle-sur-la-Sorgue+France/Parking+Charles+de+Gaulle+Gordes+France/Parking+des+Ocres+Roussillon+France/Aix-en-Provence+France'
+  },
+  8: {
+    label: '萊博晨遊 → Turin 還車入住',
+    stops: [
+      { icon: '🏠', label: 'AirBnB\nAix' },
+      { icon: '✨', label: '光之\n採石場' },
+      { icon: '🏰', label: '萊博\n古城' },
+      { icon: '🚗', label: 'AVIS\nPorta Susa' },
+      { icon: '🏨', label: '飯店\nTurin' },
+    ],
+    times: ['開車 45分', '步行 10分', '開車 4h', '步行 15分'],
+    url: 'https://www.google.com/maps/dir/6+All%C3%A9e+des+Peupliers+Aix-en-Provence/Carrieres+des+Lumieres+Les+Baux+de+Provence/Les+Baux-de-Provence+France/Via+Giuseppe+Giusti+1+Turin+Italy/Corso+Stati+Uniti+7+Turin+Italy'
+  },
+  9: {
+    label: '還車（Turin → Milan）+ 晚餐',
+    stops: [
+      { icon: '🏨', label: '飯店\nTurin' },
+      { icon: '🚗', label: 'AVIS\n還車\nMilan' },
+      { icon: '🍽️', label: 'Ratanà\n米蘭' }
+    ],
+    times: ['開車 2h', '計程車 20分'],
+    url: 'https://www.google.com/maps/dir/Corso+Stati+Uniti+7+Turin/Ristorante+Ratan%C3%A0+Milano'
+  },
+  14: {
+    label: '出發 MXP → IST',
+    stops: [{ icon: '✈️', label: 'MXP' }, { icon: '⏳', label: 'IST\n轉機' }],
+    times: ['飛行 2.5h'],
+    url: 'https://www.google.com/maps/dir/Milan+Malpensa+Airport/Istanbul+Airport'
+  },
+  15: {
+    label: '返台 IST → TPE',
+    stops: [{ icon: '✈️', label: 'IST' }, { icon: '🏠', label: '台北\n到家' }],
+    times: ['飛行 10h'],
+    url: 'https://www.google.com/maps/dir/Istanbul+Airport/Taiwan+Taoyuan+International+Airport'
+  }
+};
+
+function renderRouteCard(dayIdx) {
+  const map = dayMaps[dayIdx];
+  if (!map) return '';
+  const stopsHTML = map.stops.map((s, i) => `
+    <a class="route-stop" href="${map.url}" target="_blank">
+      <div class="route-stop-dot">${s.icon}</div>
+      <div class="route-stop-label">${s.label.replace(/\n/g,'<br>')}</div>
+    </a>
+    ${i < map.stops.length - 1 ? `
+      <div class="route-line-wrap">
+        <div class="route-line"></div>
+        <div class="route-time-badge">${map.times[i] || ''}</div>
+        <div class="route-line"></div>
+      </div>` : ''}
+  `).join('');
+  return `
+    <div class="route-card">
+      <div class="route-title">📍 今日路線</div>
+      <div class="route-stops">${stopsHTML}</div>
+      <a class="route-map-btn" href="${map.url}" target="_blank">
+        🗺️ 在 Google Maps 開啟完整導航
+      </a>
+    </div>`;
+}
+
+let currentDay = 0;
+
+function getDates() {
+  const dates = [];
+  const start = new Date(tripData.startDate + 'T00:00:00');
+  for (let i = 0; i < tripData.totalDays; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    dates.push(d);
+  }
+  return dates;
+}
+
+function renderDateStrip() {
+  const strip = document.getElementById('dateStrip');
+  strip.innerHTML = '';
+  const dates = getDates();
+  dates.forEach((d, i) => {
+    const card = document.createElement('div');
+    card.className = 'date-card' + (i === currentDay ? ' active' : '');
+    card.innerHTML = `
+      <span class="d-badge">D${i+1}</span>
+      <span class="day-label">${DAYS_OF_WEEK[d.getDay()]}</span>
+      <span class="day-num">${d.getDate()}</span>
+      <span class="month">${MONTHS[d.getMonth()]}</span>
+    `;
+    card.onclick = () => selectDay(i);
+    strip.appendChild(card);
+  });
+  // scroll active into view
+  const active = strip.children[currentDay];
+  if (active) active.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+}
+
+function renderProgress() {
+  const pct = tripData.totalDays > 1 ? currentDay / (tripData.totalDays - 1) * 100 : 0;
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progLabel').textContent = `Day ${currentDay + 1} / ${tripData.totalDays}`;
+}
+
+function buildItemHTML(item, dayIdx, itemIdx, showEdit = true) {
+  const iconPart = item.url
+    ? `<a class="tl-icon-btn" href="${item.url}" target="_blank" title="開啟連結">${item.icon || '📍'}</a>`
+    : `<span class="tl-icon-btn" onclick="openItemEdit(${dayIdx},${itemIdx})" title="點擊編輯">${item.icon || '📍'}</span>`;
+  const linkBadge = item.url ? `<span class="tl-link-badge">🔗</span>` : '';
+  const editBtn = showEdit
+    ? `<span class="tl-edit-btn" onclick="openItemEdit(${dayIdx},${itemIdx})" title="編輯">✏️</span>`
+    : '';
+  const blogLink = item.blog
+    ? `<a class="tl-blog-link" href="${item.blog}" target="_blank" onclick="event.stopPropagation()">📖 中文介紹</a>`
+    : '';
+  return `
+    <div class="timeline-item" onclick="openItemEdit(${dayIdx},${itemIdx})">
+      <div class="tl-time" style="padding-top:0;display:flex;align-items:center;">${item.time || ''}</div>
+      ${iconPart}
+      <div class="tl-body" style="padding-left:4px;">
+        <div class="tl-title">${item.title}${linkBadge}</div>
+        ${item.sub ? `<div class="tl-sub">${item.sub}</div>` : ''}
+        ${blogLink}
+      </div>
+      ${editBtn}
+    </div>`;
+}
+
+function renderTimeline() {
+  if (!tripData.itinerary[currentDay]) tripData.itinerary[currentDay] = [];
+  const items = tripData.itinerary[currentDay];
+
+  // route card
+  const routeEl = document.getElementById('routeCardSlot');
+  if (routeEl) routeEl.innerHTML = renderRouteCard(currentDay);
+
+  const list = document.getElementById('timelineList');
+  const more = document.getElementById('moreLabel');
+  const preview = items.slice(0, 3);
+  list.innerHTML = preview.map((item, j) => buildItemHTML(item, currentDay, j)).join('');
+  const remaining = items.length - 3;
+  more.textContent = remaining > 0 ? `還有 ${remaining} 個行程` : (items.length === 0 ? '尚未安排行程 — 點擊下方新增' : '');
+}
+
+function selectDay(i) {
+  currentDay = i;
+  renderDateStrip();
+  renderProgress();
+  renderTimeline();
+}
+
+function prevDay() { if (currentDay > 0) selectDay(currentDay - 1); }
+function nextDay() { if (currentDay < tripData.totalDays - 1) selectDay(currentDay + 1); }
+
+function clickTrack(e) {
+  const track = document.getElementById('progTrack');
+  const rect = track.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  const day = Math.round(pct * (tripData.totalDays - 1));
+  selectDay(Math.max(0, Math.min(tripData.totalDays - 1, day)));
+}
+
+// ── FULL DAY MODAL ──
+function openFullDay() {
+  if (!tripData.itinerary[currentDay]) tripData.itinerary[currentDay] = [];
+  const items = tripData.itinerary[currentDay];
+  const dates = getDates();
+  const d = dates[currentDay];
+  document.getElementById('fullDayTitle').textContent =
+    `Day ${currentDay + 1}　${DAYS_OF_WEEK[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  const listEl = document.getElementById('fullDayList');
+  listEl.innerHTML = items.length
+    ? items.map((item, j) => buildItemHTML(item, currentDay, j)).join('')
+    : '<div style="color:var(--muted);font-size:14px;padding:16px 0;">這天尚未安排行程</div>';
+  listEl.innerHTML += `<button class="add-item-btn" onclick="openItemEdit(${currentDay}, -1)">＋ 新增行程</button>`;
+  document.getElementById('fullDayModal').classList.add('open');
+}
+
+// ── ITEM EDIT ──
+let _editDay = 0, _editIdx = -1;
+
+function openItemEdit(dayIdx, itemIdx) {
+  // stop event bubbling from icon link clicks
+  event && event.stopPropagation && event.stopPropagation();
+  _editDay = dayIdx;
+  _editIdx = itemIdx;
+  const isNew = itemIdx === -1;
+  const item = isNew ? { icon: '📍', time: '', title: '', sub: '', url: '' }
+    : (tripData.itinerary[dayIdx] || [])[itemIdx] || {};
+  document.getElementById('ie-mode-label').textContent = isNew ? '新增行程' : '編輯行程';
+  document.getElementById('ie-delete-btn').style.display = isNew ? 'none' : '';
+  document.getElementById('ie-icon').value = item.icon || '📍';
+  document.getElementById('ie-time').value = item.time || '';
+  document.getElementById('ie-title').value = item.title || '';
+  document.getElementById('ie-sub').value = item.sub || '';
+  document.getElementById('ie-url').value = item.url || '';
+  document.getElementById('itemEditOverlay').classList.add('open');
+}
+
+function closeItemEdit(e) {
+  if (e.target === document.getElementById('itemEditOverlay'))
+    document.getElementById('itemEditOverlay').classList.remove('open');
+}
+
+function saveItemEdit() {
+  if (!tripData.itinerary[_editDay]) tripData.itinerary[_editDay] = [];
+  const updated = {
+    icon:  document.getElementById('ie-icon').value.trim() || '📍',
+    time:  document.getElementById('ie-time').value.trim(),
+    title: document.getElementById('ie-title').value.trim(),
+    sub:   document.getElementById('ie-sub').value.trim(),
+    url:   document.getElementById('ie-url').value.trim(),
+  };
+  if (_editIdx === -1) {
+    tripData.itinerary[_editDay].push(updated);
+  } else {
+    tripData.itinerary[_editDay][_editIdx] = updated;
+  }
+  document.getElementById('itemEditOverlay').classList.remove('open');
+  document.getElementById('fullDayModal').classList.remove('open');
+  renderTimeline();
+  saveToStorage();
+}
+
+function deleteItem() {
+  if (_editIdx < 0) return;
+  if (!confirm('確定要刪除這筆行程嗎？')) return;
+  tripData.itinerary[_editDay].splice(_editIdx, 1);
+  document.getElementById('itemEditOverlay').classList.remove('open');
+  document.getElementById('fullDayModal').classList.remove('open');
+  renderTimeline();
+  saveToStorage();
+}
+
+function testLink() {
+  const url = document.getElementById('ie-url').value.trim();
+  if (url) window.open(url, '_blank');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('fullDayModal'))
+    document.getElementById('fullDayModal').classList.remove('open');
+}
+
+// ── FLIGHT INFO ──
+function showFlightInfo() {
+  document.getElementById('fullDayTitle').textContent = '出團資訊 · 航班時刻表';
+  document.getElementById('fullDayList').innerHTML =
+    `<pre style="font-size:14px;color:var(--text);white-space:pre-wrap;line-height:1.8;">${tripData.flight}</pre>`;
+  document.getElementById('fullDayModal').classList.add('open');
+}
+
+// ── SETTINGS ──
+function openEdit() { document.getElementById('editPanel').classList.add('open'); }
+function closeEdit() { document.getElementById('editPanel').classList.remove('open'); }
+function saveSettings() {
+  tripData.en = document.getElementById('ef-en').value || 'Italia';
+  tripData.zh = document.getElementById('ef-zh').value || '遊記';
+  tripData.sub = document.getElementById('ef-sub').value;
+  tripData.startDate = document.getElementById('ef-start').value;
+  tripData.totalDays = parseInt(document.getElementById('ef-days').value) || 11;
+  tripData.flight = document.getElementById('ef-flight').value;
+  document.getElementById('headerEn').textContent = tripData.en;
+  document.getElementById('headerZh').textContent = tripData.zh;
+  document.getElementById('headerSub').textContent = tripData.sub;
+  if (currentDay >= tripData.totalDays) currentDay = tripData.totalDays - 1;
+  renderAll();
+  closeEdit();
+}
+
+function rebuildDays() {
+  const nd = parseInt(document.getElementById('ef-days').value) || 11;
+  tripData.totalDays = nd;
+  tripData.startDate = document.getElementById('ef-start').value;
+  renderAll();
+}
+
+function renderMapLinks() {
+  const el = document.getElementById('mapLinksSection');
+  if (!el) return;
+  const dates = getDates();
+  const sortedDays = Object.keys(dayMaps).map(Number).sort((a, b) => a - b);
+  const rows = sortedDays.map(idx => {
+    const map = dayMaps[idx];
+    const d = dates[idx];
+    const mo = d ? d.getMonth() + 1 : '';
+    const dy = d ? d.getDate() : '';
+    const dateStr = d ? `${mo}/${dy}` : '';
+    return `<a class="map-day-row" href="${map.url}" target="_blank">
+      <span class="map-day-badge">D${idx + 1}　${dateStr}</span>
+      <span class="map-day-label">${map.label}</span>
+      <span class="map-day-icon">🗺️</span>
+    </a>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="overview-header" style="margin-top:8px;">
+      <span class="title">每日路線地圖</span>
+      <span class="menu-link">Google Maps ›</span>
+    </div>
+    ${rows}
+  `;
+}
+
+function renderAll() {
+  renderDateStrip();
+  renderProgress();
+  renderTimeline();
+  const btn = document.getElementById('addItemBtn');
+  if (btn) btn.onclick = () => openItemEdit(currentDay, -1);
+  saveToStorage();
+}
+
+function switchNav(tab) {
+  // hide all panels
+  ['home','map','spots','budget','pack'].forEach(p => {
+    const el = document.getElementById('panel-' + p);
+    if (el) el.style.display = 'none';
+  });
+  // resolve panel name (schedule → home)
+  const panelName = (tab === 'schedule') ? 'home' : tab;
+  const target = document.getElementById('panel-' + panelName);
+  if (target) { target.style.display = ''; window.scrollTo(0, 0); }
+  // bottom nav active state
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const tabMap = { schedule: 0, map: 1, home: 2, budget: 3, spots: 4 };
+  const items = document.querySelectorAll('.nav-item');
+  if (tabMap[tab] !== undefined && items[tabMap[tab]]) items[tabMap[tab]].classList.add('active');
+  // render map links when opening map panel
+  if (panelName === 'map') renderMapLinks();
+}
+
+// ── 本地儲存（離線也能保留編輯）──
+function saveToStorage() {
+  try {
+    localStorage.setItem('tripData', JSON.stringify(tripData));
+    localStorage.setItem('tripDataVersion', DATA_VERSION);
+  } catch(e) {}
+}
+function loadFromStorage() {
+  try {
+    const savedVersion = localStorage.getItem('tripDataVersion');
+    // 版本不符時略過快取，強制使用最新行程資料
+    if (savedVersion !== DATA_VERSION) return;
+    const saved = localStorage.getItem('tripData');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.itinerary) tripData.itinerary = parsed.itinerary;
+    }
+  } catch(e) {}
+}
+
+// ── 左右滑動換天 ──
+(function initSwipe() {
+  let startX = 0, startY = 0, moved = false;
+  const el = document.body;
+  el.addEventListener('touchstart', e => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    moved = false;
+  }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) moved = true;
+  }, { passive: true });
+  el.addEventListener('touchend', e => {
+    if (!moved) return;
+    // 不在 modal/panel 開啟時才觸發
+    const modalOpen = document.querySelector('.modal-overlay.open, .item-edit-overlay.open, .edit-panel.open');
+    if (modalOpen) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 60) {
+      if (dx < 0) nextDay();   // 左滑 → 下一天
+      else prevDay();           // 右滑 → 上一天
+    }
+  }, { passive: true });
+})();
+
+// ── INIT ──
+loadFromStorage();
+currentDay = 0;
+renderAll();
+</script>
+</body>
+</html>
